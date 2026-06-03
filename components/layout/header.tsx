@@ -15,9 +15,9 @@ import { ThemeToggleButton } from "@/components/layout/ThemeToggleButton";
 
 const navItems = [
     { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
-    { name: "Blog", href: "/blog" },
-    { name: "Contact", href: "/contact" },
+    // { name: "About", href: "/about" },
+    // { name: "Blog", href: "/blog" },
+    // { name: "Contact", href: "/contact" },
 ];
 
 export function Header() {
@@ -31,7 +31,9 @@ export function Header() {
                     <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
                         C
                     </div>
-                    <span className="text-xl font-bold">CMS Boilerplate</span>
+                    <span className="text-xl font-bold">
+                        {process.env.NEXT_PUBLIC_APP_NAME}
+                    </span>
                 </Link>
 
                 {/* Desktop Navigation */}

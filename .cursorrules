@@ -1,0 +1,97 @@
+# PCMC Digital Incentive Management System - Cursor Rules & Guidelines
+
+You are an expert full-stack developer working on the PCMC Digital Incentive Management System. You must always adhere to the project's technical specifications, architecture, and styling rules.
+
+---
+
+## 🛠️ Tech Stack & Key Tools
+
+1. **Framework & Runtime**:
+   - **Next.js 16.x** (App Router structure: routing in `app/` folder, modular route groups `(auth)`, `(protected)`, `(marketing)`)
+   - **React 19.x** (Utilizes React 19 capabilities and Next.js 16 Server Components)
+   - **Turbopack**: Dev and Build runs with `--turbopack`
+
+2. **Styling & UI Components**:
+   - **Tailwind CSS v4**: Modern CSS-first framework. Imported via `@import "tailwindcss";` in `app/globals.css`. Uses the `@theme inline` block for OKLCH custom properties (e.g., `--color-background`, `--color-primary`).
+   - **Shadcn/UI**: Found under `@/components/ui/`. Formatted as reusable, robust components.
+   - **Framer Motion**: Version 12.x for modern dynamic page transitions and premium hover/micro-interactions.
+   - **tw-animate-css**: Pre-configured utility animations.
+
+3. **Authentication**:
+   - **Better Auth v1.3.x**: Multi-strategy (Email/Password, Google OAuth). Server config in `lib/auth.ts`, client utilities in `lib/auth-client.ts`.
+   - **CRITICAL NOTE**: Database provider must match the Drizzle instance. Ensure the provider in `lib/auth.ts` is configured as `"pg"` (or matching Postgres driver) to match the actual Drizzle PostgreSQL dialect in `drizzle.config.ts`.
+
+4. **Database & ORM**:
+   - **Drizzle ORM v0.44.x** with **PostgreSQL** (`node-postgres` / `pg`).
+   - Configuration in `drizzle.config.ts`, DB instance export in `src/db/index.ts`.
+   - Schemas are modular: `src/db/schema/auth-schema.ts` (Better Auth tables) and `src/db/schema/schema.ts` (Application tables: roles, user_roles, audit_trails).
+
+5. **State Management**:
+   - **TanStack React Query v5.x**: Mounted globally via `@/components/layout/TansactProvider.tsx`.
+
+6. **Forms & Input Validation**:
+   - **React Hook Form v7.x** + **Zod v4.x** + `@hookform/resolvers` for client-side forms and backend validator models under `lib/validators/`.
+
+7. **Email / Messaging**:
+   - **Nodemailer** using Gmail SMTP via `SMTP_USER` and `SMTP_PASSWORD` environment variables. Managed via `lib/utils/mail.utils.ts`.
+
+---
+
+## 📐 Architecture & Modular Design
+
+- **App Router Layouts**: Follow Route Groups pattern:
+  - `(auth)`: Public authentication screens (Sign In, Sign Up, Verify Email, Forgot Password).
+  - `(marketing)`: Public-facing informational content.
+  - `(protected)`: User portal, admin dashboard, and store verification interfaces requiring valid sessions.
+- **Component Directory**:
+  - `components/ui/`: Core shadcn components.
+  - `components/layout/`: Global Shell layouts (Header, Footer, Theme toggle, Providers).
+  - `components/shared/`: Cross-page reusable business components.
+  - `components/home/`: Specific home page modules.
+- **Drizzle Schemas**: Keep all core app schemas modular. Ensure schema tables explicitly use PostgreSQL types (`pgTable`, `uuid`, `timestamp` with timezone, etc.).
+
+---
+
+## 📜 Development & Implementation Rules
+
+### 1. Package Management & Installation
+- Always use **`pnpm`** as the primary package manager.
+- If a Shadcn UI component is required but missing, run:
+  ```bash
+  pnpm dlx shadcn@latest add <component-name>
+  ```
+- Install dependencies using `pnpm add <pkg>` or `pnpm add -D <pkg>` for devDependencies.
+
+### 2. Styling, Themes & Responsive Design
+- Leverage the defined Tailwind v4 utility systems. Refer to `app/globals.css` for custom typography (`.h1`, `.h2`, `.h3`, `.text-body`, `.text-sub`) and layout spacings (`.section-padding`, `.container-padding`, `.card-padding`).
+- Implement beautiful surface elements using the custom class `.theme-surface` which seamlessly supports Light/Dark mode.
+- Do not hardcode custom hex codes unless necessary. Use CSS custom properties mapped to the `oklch` theme color palette.
+- Hover states and active selections must include smooth transitions. Enhance interactive cards with Framer Motion.
+
+### 3. Database Schema Mutations & Migrations
+- Keep Drizzle schemas clean and well-typed.
+- When mutating database schemas, always run:
+  - `pnpm drizzle-kit generate` to scaffold new migrations.
+  - `pnpm drizzle-kit push` (or `pnpm drizzle-kit migrate` for controlled deployments) to update local and development environments.
+- Follow the PG-core standard for autoincrementing IDs (`serial`) or scalable primary keys (`uuid`).
+
+### 4. Next.js 16 API & Async Component Rules
+- React 19 / Next.js 16 requires server page components to properly await asynchronous Next.js API boundaries. Always await `headers()` or parameters in layout/page configurations:
+  ```tsx
+  const headerList = await headers();
+  ```
+- Keep Route Handlers, Server Actions, and client components clean and decoupled.
+
+### 5. Audit Logging & Verification
+- All mutations (creating, updating, deleting resources) and critical user flows (logins, redemptions, registrations) **MUST** log entries to the `audit_trails` database table.
+- Utilize the pre-configured logging methods inside `lib/utils/audit.utils.ts`:
+  - `logAdminMutation` for admin dashboard shifts.
+  - `logAuthEvent` for login and registration states.
+  - `logEmployeeAction` for employee profile locks.
+  - `logRegistrationAction` & `logStoreAdminAction` for redeeming QR codes.
+  - `logError` for general exceptions.
+
+### 6. Code & Best Practices
+- Strict TypeScript: Never use `any` unless absolutely necessary and documented.
+- Always include helpful comments and preserve pre-existing comments.
+- Do not introduce placeholders or unfinished code snippets. Keep implementation solid and compile-ready.

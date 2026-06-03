@@ -57,7 +57,7 @@ export default async function RootLayout({
                         <main className="min-h-screen overflow-y-auto">
                             {children}
                         </main>
-                        <Footer />
+                        {/* <Footer /> */}
                     </TansactProvider>
                 </ThemeProvider>
             </body>
